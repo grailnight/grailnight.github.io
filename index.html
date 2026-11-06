@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>grailnight</title>
   <meta name="description" content="Разработчик: Android-приложения под Pixel, моды для Spider-Man: Web of Shadows и пиксельные игры для браузера.">
-  <meta name="theme-color" content="#0a0c14">
+  <meta name="theme-color" content="#010402">
   <meta name="color-scheme" content="dark">
 
   <meta property="og:type" content="website">
@@ -15,180 +15,330 @@
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
 
+  <!-- Прячем страницу до первого кадра интро, чтобы она не мелькнула. Без JS страница видна сразу. -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try { if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
+      d.className += " js-intro phase-rain";
+      // Страховка: если основной скрипт не запустился, через 8 с показываем страницу без интро.
+      setTimeout(function () { if (!d.classList.contains("intro-ready")) d.classList.remove("js-intro"); }, 8000);
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --bg: #0a0c14;
-      --text: #ebe8e1;
-      --muted: #9b9dab;
-      --faint: #6c6f80;
-      --line: rgba(255, 255, 255, 0.08);
-      --line-strong: rgba(255, 255, 255, 0.14);
-      --card: rgba(255, 255, 255, 0.03);
-      --gold: #e2b85c;
-      --gold-ink: #1d1606;
-      --gold-line: rgba(226, 184, 92, 0.5);
-
-      --font-display: "Unbounded", system-ui, sans-serif;
-      --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-
-      --gutter: clamp(16px, 5vw, 40px);
+      --bg: #010402;
+      --panel: rgba(1, 8, 4, 0.9);
+      --g: #00ff41;
+      --g-line: rgba(0, 255, 65, 0.28);
+      --g-glow: rgba(0, 255, 65, 0.5);
+      --text: #c8f5d2;
+      --bright: #e6ffec;
+      --body: #9fd3ad;
+      --muted: #6fae80;
+      --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+      --gutter: clamp(16px, 5vw, 48px);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
 
-    html { -webkit-text-size-adjust: 100%; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 
     body {
       margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(900px 520px at 88% -8%, rgba(226, 184, 92, 0.10), transparent 70%),
-        radial-gradient(1000px 640px at 0% 0%, rgba(86, 110, 220, 0.10), transparent 70%),
-        var(--bg);
-      background-repeat: no-repeat;
+      background: var(--bg);
       color: var(--text);
-      font: 400 16px/1.6 var(--font-body);
+      font: 400 16px/1.6 var(--mono);
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
-    #sky {
+    a { color: inherit; }
+
+    :focus-visible { outline: 2px solid var(--g); outline-offset: 3px; }
+
+    /* ---------- Дождь и интро ---------- */
+
+    #rain {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
-      pointer-events: none;
       z-index: 0;
+      pointer-events: none;
     }
 
-    .wrap {
+    .phase-rain #rain,
+    .phase-reveal #rain { z-index: 5; }
+
+    .phase-rain #rain { pointer-events: auto; cursor: pointer; }
+
+    .js-intro .page { visibility: hidden; }
+
+    .skip {
+      display: none;
+      position: fixed;
+      top: 16px;
+      right: var(--gutter);
+      z-index: 6;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 18px;
+      border: 1px solid var(--g-line);
+      border-radius: 4px;
+      background: rgba(1, 4, 2, 0.75);
+      color: var(--g);
+      font: 500 13px/1 var(--mono);
+      cursor: pointer;
+    }
+
+    .phase-rain .skip { display: inline-flex; }
+
+    /* ---------- Страница ---------- */
+
+    .page {
       position: relative;
       z-index: 1;
-      max-width: 880px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 0 var(--gutter);
     }
 
-    a { color: inherit; }
-
-    :focus-visible {
-      outline: 2px solid var(--gold);
-      outline-offset: 3px;
-      border-radius: 6px;
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 24px;
+      min-height: 76px;
+      border-bottom: 1px solid var(--g-line);
     }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--bright);
+      text-decoration: none;
+    }
+
+    .brand i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--g);
+      box-shadow: 0 0 10px var(--g-glow);
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 22px;
+      font-size: 14px;
+    }
+
+    .nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--body);
+      text-decoration: none;
+    }
+
+    .nav a:hover { color: var(--bright); }
+
+    .replay {
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--g-line);
+      border-radius: 4px;
+      background: transparent;
+      color: var(--g);
+      font: 500 13px/1 var(--mono);
+      cursor: pointer;
+      transition: filter .2s;
+    }
+
+    .replay:hover { filter: brightness(1.2); }
+
+    .reduce .replay { display: none; }
 
     /* ---------- Hero ---------- */
 
     .hero {
-      padding: clamp(72px, 16vh, 150px) 0 clamp(56px, 10vh, 96px);
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+      padding: clamp(72px, 11vw, 140px) 0 clamp(80px, 10vw, 136px);
     }
 
-    .mark {
-      display: block;
-      width: 44px;
-      height: 44px;
-      margin-bottom: 28px;
-      filter: drop-shadow(0 0 18px rgba(226, 184, 92, 0.35));
-    }
+    .hero__id { display: flex; flex-direction: column; gap: 12px; }
+
+    .prompt { margin: 0; font-size: 15px; color: var(--muted); }
+
+    .prompt b, .term b { color: var(--g); font-weight: 400; }
 
     .name {
       margin: 0;
-      font: 600 clamp(2.6rem, 10vw, 4.75rem)/1 var(--font-display);
-      letter-spacing: -0.03em;
+      font-size: clamp(44px, 12vw, 136px);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      white-space: nowrap;
+      color: var(--g);
+      text-shadow: 0 0 32px var(--g-glow);
     }
 
-    .name span { color: var(--gold); }
+    .cursor { animation: blink 1.05s steps(1) infinite; }
+
+    @keyframes blink { 50% { opacity: 0; } }
 
     .role {
-      margin: 18px 0 0;
-      font: 500 13px/1.4 var(--font-mono);
-      letter-spacing: 0.08em;
+      margin: 8px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: var(--faint);
-    }
-
-    .lede {
-      max-width: 34ch;
-      margin: 28px 0 0;
-      font-size: clamp(1.1rem, 2.6vw, 1.35rem);
-      line-height: 1.5;
       color: var(--muted);
     }
 
-    .lede strong { color: var(--text); font-weight: 600; }
-
-    .contacts {
+    .hero__row {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin: 36px 0 0;
-      padding: 0;
-      list-style: none;
+      align-items: flex-start;
+      gap: 40px 64px;
     }
+
+    .hero__text {
+      flex: 999 1 460px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .lede {
+      margin: 0;
+      max-width: 36ch;
+      font-size: clamp(18px, 2.2vw, 22px);
+      line-height: 1.6;
+      color: var(--body);
+    }
+
+    .lede strong { color: var(--bright); font-weight: 700; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      padding: 10px 18px;
-      border: 1px solid var(--line-strong);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
-      font: 600 14px/1.2 var(--font-body);
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 22px;
+      border-radius: 4px;
+      font-size: 15px;
+      font-weight: 700;
       text-decoration: none;
-      transition: border-color .2s, background-color .2s, transform .2s;
+      transition: filter .2s;
     }
 
-    .btn:hover { border-color: var(--gold-line); background: rgba(226, 184, 92, 0.08); }
+    .btn:hover { filter: brightness(1.2); }
 
     .btn svg { width: 18px; height: 18px; flex: none; }
 
-    .btn--gold {
-      border-color: var(--gold);
-      background: var(--gold);
-      color: var(--gold-ink);
+    .btn--fill { background: var(--g); color: var(--bg); }
+
+    .btn--line { border: 1px solid var(--g-line); background: rgba(1, 8, 4, 0.7); color: var(--g); }
+
+    .btn--sm { min-height: 44px; padding: 0 18px; font-size: 14px; }
+
+    .term {
+      flex: 1 1 340px;
+      min-width: 0;
+      border: 1px solid var(--g-line);
+      border-radius: 4px;
+      background: var(--panel);
+      font-size: 14px;
+      line-height: 1.75;
     }
 
-    .btn--gold:hover { background: #ecc672; border-color: #ecc672; }
+    .term__bar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--g-line);
+      font-size: 12px;
+      color: var(--muted);
+    }
 
-    .btn--sm { padding: 7px 14px; font-size: 13px; }
+    .term__body { display: flex; flex-direction: column; gap: 16px; padding: 18px 16px 20px; }
 
-    /* ---------- Project groups ---------- */
+    .term p { margin: 0; color: var(--bright); }
 
-    .group { padding: 0 0 clamp(56px, 9vh, 88px); }
+    .term .out { color: var(--g); }
+
+    .term dl {
+      display: grid;
+      grid-template-columns: 84px minmax(0, 1fr);
+      gap: 4px 16px;
+      margin: 6px 0 0;
+    }
+
+    .term dt { color: var(--g); }
+
+    .term dd { margin: 0; color: var(--body); }
+
+    /* ---------- Проекты ---------- */
+
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(72px, 8vw, 112px);
+      padding-bottom: clamp(80px, 9vw, 128px);
+    }
 
     .group__head {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 24px;
+      margin-bottom: 24px;
+      border-top: 1px solid var(--g-line);
+    }
+
+    .group__head .prompt { font-size: 13px; }
+
+    .group__title {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
       gap: 6px 24px;
-      padding-top: 22px;
-      margin-bottom: 22px;
-      border-top: 1px solid var(--line);
     }
 
-    .group__head h2 {
+    .group__title h2 {
       margin: 0;
-      font: 600 clamp(1.2rem, 3vw, 1.45rem)/1.25 var(--font-display);
-      letter-spacing: -0.01em;
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--bright);
     }
 
-    .group__head p {
-      margin: 0;
-      font: 400 13px/1.5 var(--font-mono);
-      color: var(--faint);
-    }
+    .group__title p { margin: 0; font-size: 13px; color: var(--muted); }
 
     .grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
     }
 
@@ -197,68 +347,55 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      padding: 22px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: var(--card);
-      transition: border-color .25s, transform .25s, background-color .25s;
+      padding: 24px;
+      border: 1px solid var(--g-line);
+      border-radius: 4px;
+      background: var(--panel);
+      transition: transform .25s, background-color .25s, border-color .25s;
     }
 
     .card:hover {
-      border-color: var(--gold-line);
-      background: rgba(255, 255, 255, 0.045);
       transform: translateY(-2px);
+      background: rgba(6, 28, 13, 0.95);
+      border-color: rgba(0, 255, 65, 0.55);
     }
 
-    .card--wide {
-      grid-column: 1 / -1;
-      padding: clamp(22px, 4vw, 32px);
-      background:
-        radial-gradient(420px 220px at 100% 0%, rgba(226, 184, 92, 0.09), transparent 70%),
-        var(--card);
-    }
+    .card--wide { grid-column: 1 / -1; gap: 16px; padding: clamp(24px, 3vw, 36px); }
 
-    .card__head {
+    .card__path {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
       justify-content: space-between;
       gap: 4px 16px;
-    }
-
-    .card__title {
-      margin: 0;
-      font: 600 1.08rem/1.3 var(--font-display);
-      letter-spacing: -0.01em;
-    }
-
-    .card--wide .card__title { font-size: clamp(1.2rem, 3vw, 1.5rem); }
-
-    .card__title a { text-decoration: none; }
-
-    /* whole card is clickable via the title link */
-    .card__title a::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-    }
-
-    .card__title a:focus-visible { outline: none; }
-    .card:has(.card__title a:focus-visible) { outline: 2px solid var(--gold); outline-offset: 3px; }
-
-    .card__repo {
-      font: 400 12px/1.4 var(--font-mono);
-      color: var(--faint);
-    }
-
-    .card p {
-      margin: 0;
+      font-size: 12px;
       color: var(--muted);
-      font-size: 15px;
     }
 
-    .card--wide p { font-size: 16px; max-width: 62ch; }
+    .card__path b { color: var(--g); font-weight: 400; }
+
+    .card h3 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      color: var(--bright);
+    }
+
+    .card--wide h3 { font-size: clamp(22px, 2.6vw, 30px); line-height: 1.25; letter-spacing: -0.02em; }
+
+    .card h3 a { text-decoration: none; }
+
+    /* вся карточка кликабельна через ссылку в заголовке */
+    .card h3 a::after { content: ""; position: absolute; inset: 0; }
+
+    .card h3 a:focus-visible { outline: none; }
+
+    .card:has(h3 a:focus-visible) { outline: 2px solid var(--g); outline-offset: 3px; }
+
+    .card p { margin: 0; font-size: 15px; line-height: 1.7; color: var(--body); }
+
+    .card--wide p { font-size: 16px; max-width: 68ch; }
 
     .card__foot {
       display: flex;
@@ -267,134 +404,136 @@
       justify-content: space-between;
       gap: 12px;
       margin-top: auto;
-      padding-top: 4px;
     }
 
-    .chips {
+    .card__foot .btn { position: relative; z-index: 2; }
+
+    .tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 6px 14px;
       margin: 0;
       padding: 0;
       list-style: none;
+      font-size: 13px;
+      color: var(--g);
     }
-
-    .chips li {
-      padding: 3px 10px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      font: 400 12px/1.5 var(--font-mono);
-      color: var(--muted);
-    }
-
-    .card__foot .btn { position: relative; z-index: 1; }
-
-    /* ---------- Footer ---------- */
 
     footer {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      gap: 8px 24px;
-      padding: 22px 0 40px;
-      border-top: 1px solid var(--line);
-      font: 400 13px/1.5 var(--font-mono);
-      color: var(--faint);
+      gap: 4px 24px;
+      padding: 16px 0 32px;
+      border-top: 1px solid var(--g-line);
+      font-size: 13px;
+      color: var(--muted);
     }
 
-    footer a { text-decoration: none; border-bottom: 1px solid var(--line-strong); }
-    footer a:hover { color: var(--text); border-color: var(--gold-line); }
+    footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--body); }
 
-    /* ---------- Entrance ---------- */
+    footer a:hover { color: var(--bright); }
 
-    @media (prefers-reduced-motion: no-preference) {
-      .rise {
-        opacity: 0;
-        transform: translateY(14px);
-        animation: rise .8s cubic-bezier(.2, .7, .2, 1) forwards;
-        animation-delay: calc(var(--i, 0) * 90ms);
-      }
-      @keyframes rise { to { opacity: 1; transform: none; } }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: minmax(0, 1fr); }
     }
 
-    @media (max-width: 640px) {
-      .grid { grid-template-columns: 1fr; }
-      .card { padding: 20px; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .cursor { animation: none; }
+      .card { transition: none; }
     }
   </style>
 </head>
 <body>
-  <canvas id="sky" aria-hidden="true"></canvas>
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <button id="skip" class="skip" type="button">пропустить →</button>
 
-  <div class="wrap">
-    <header class="hero">
-      <svg class="mark rise" viewBox="0 0 64 64" aria-hidden="true">
-        <defs>
-          <mask id="crescent">
-            <rect width="64" height="64" fill="#fff"/>
-            <circle cx="43" cy="22" r="20" fill="#000"/>
-          </mask>
-        </defs>
-        <circle cx="32" cy="32" r="25" fill="#e2b85c" mask="url(#crescent)"/>
-      </svg>
-
-      <h1 class="name rise" style="--i:1"><span>grail</span>night</h1>
-      <p class="role rise" style="--i:2">Разработчик</p>
-
-      <p class="lede rise" style="--i:3">
-        Пишу <strong>Android-приложения</strong> под&nbsp;Pixel,
-        <strong>моды</strong> для&nbsp;Spider-Man: Web&nbsp;of&nbsp;Shadows
-        и&nbsp;<strong>пиксельные игры</strong> для&nbsp;браузера.
-      </p>
-
-      <ul class="contacts rise" style="--i:4">
-        <li>
-          <a class="btn" href="https://github.com/grailnight" target="_blank" rel="noopener">
-            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-            GitHub
-          </a>
-        </li>
-      </ul>
+  <div class="page">
+    <header class="top">
+      <a class="brand" href="https://grailnight.github.io/"><i aria-hidden="true"></i>grailnight.github.io</a>
+      <nav class="nav" aria-label="Навигация">
+        <a href="#projects">проекты</a>
+        <a href="https://github.com/grailnight" target="_blank" rel="noopener">github ↗</a>
+        <button id="replay" class="replay" type="button">↻ интро</button>
+      </nav>
     </header>
 
-    <main>
+    <section class="hero" aria-labelledby="hero-name">
+      <div class="hero__id">
+        <p class="prompt"><b>$</b> whoami</p>
+        <h1 id="hero-name" class="name" aria-label="grailnight"><span id="name-text">grailnight</span><span class="cursor" aria-hidden="true">_</span></h1>
+        <p class="role">// разработчик</p>
+      </div>
+
+      <div class="hero__row">
+        <div class="hero__text">
+          <p class="lede">Пишу <strong>Android-приложения</strong> под&nbsp;Pixel, <strong>моды</strong> для&nbsp;Spider-Man: Web&nbsp;of&nbsp;Shadows и&nbsp;<strong>пиксельные игры</strong> для&nbsp;браузера.</p>
+          <div class="actions">
+            <a class="btn btn--fill" href="https://github.com/grailnight" target="_blank" rel="noopener">
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+              GitHub ↗
+            </a>
+            <a class="btn btn--line" href="#projects">Проекты ↓</a>
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term__bar"><span>~/stack</span><span>bash</span></div>
+          <div class="term__body">
+            <div>
+              <p><b>$</b> cat stack.txt</p>
+              <dl>
+                <dt>android</dt><dd>Kotlin · Compose · Camera2</dd>
+                <dt>mods</dt><dd>C++ · Direct3D 9 · Python</dd>
+                <dt>web</dt><dd>JavaScript · Canvas · PWA</dd>
+              </dl>
+            </div>
+            <div>
+              <p><b>$</b> ls ~/projects | wc -l</p>
+              <p class="out">7</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main id="projects">
       <section class="group" aria-labelledby="g-mods">
         <div class="group__head">
-          <h2 id="g-mods">Моды для игр</h2>
-          <p>Spider-Man: Web&nbsp;of&nbsp;Shadows · C++ · Direct3D&nbsp;9 · Python</p>
+          <p class="prompt"><b>$</b> ls ~/mods</p>
+          <div class="group__title">
+            <h2 id="g-mods">Моды для игр</h2>
+            <p>Spider-Man: Web&nbsp;of&nbsp;Shadows · C++ · Direct3D&nbsp;9 · Python</p>
+          </div>
         </div>
         <div class="grid">
           <article class="card card--wide">
-            <div class="card__head">
-              <h3 class="card__title"><a href="https://github.com/grailnight/WoStoLA" target="_blank" rel="noopener">Los Santos в&nbsp;Web of&nbsp;Shadows</a></h3>
-              <span class="card__repo">WoStoLA</span>
-            </div>
+            <div class="card__path"><span>~/mods/WoStoLA</span><b>beta</b></div>
+            <h3><a href="https://github.com/grailnight/WoStoLA" target="_blank" rel="noopener">Los Santos в&nbsp;Web of&nbsp;Shadows</a></h3>
             <p>Лос-Сантос из GTA San Andreas вместо Нью-Йорка: даунтаун, Гроув-стрит, Вайнвуд, пляжи. По городу можно бегать, лазать и летать на паутине, а прохожие и машины ходят и ездят по его улицам. Установщик собирает карту на вашем ПК из ваших копий обеих игр.</p>
             <div class="card__foot">
-              <ul class="chips"><li>Python</li><li>конвертация карт</li><li>exWoS</li></ul>
-              <a class="btn btn--gold btn--sm" href="https://github.com/grailnight/WoStoLA/releases/tag/beta" target="_blank" rel="noopener">Скачать beta</a>
+              <ul class="tags"><li>[python]</li><li>[exWoS]</li><li>[конвертация карт]</li></ul>
+              <a class="btn btn--fill btn--sm" href="https://github.com/grailnight/WoStoLA/releases/tag/beta" target="_blank" rel="noopener">скачать beta ↓</a>
             </div>
           </article>
 
           <article class="card">
-            <div class="card__head">
-              <h3 class="card__title"><a href="https://github.com/grailnight/wosVolumetric" target="_blank" rel="noopener">Объёмные облака</a></h3>
-              <span class="card__repo">wosVolumetric</span>
-            </div>
+            <div class="card__path"><span>~/mods/wosVolumetric</span></div>
+            <h3><a href="https://github.com/grailnight/wosVolumetric" target="_blank" rel="noopener">Объёмные облака</a></h3>
             <p>Настоящие объёмные облака в мировом пространстве: здания врезаются в них, сквозь низкий слой можно пролететь на паутине. Настраиваются прямо в игре по F3, весь мод — один файл.</p>
             <div class="card__foot">
-              <ul class="chips"><li>C++</li><li>Direct3D 9</li></ul>
+              <ul class="tags"><li>[c++]</li><li>[direct3d 9]</li></ul>
             </div>
           </article>
 
           <article class="card">
-            <div class="card__head">
-              <h3 class="card__title"><a href="https://github.com/grailnight/wosRage" target="_blank" rel="noopener">Режим ярости</a></h3>
-              <span class="card__repo">wosRage</span>
-            </div>
+            <div class="card__path"><span>~/mods/wosRage</span></div>
+            <h3><a href="https://github.com/grailnight/wosRage" target="_blank" rel="noopener">Режим ярости</a></h3>
             <p>Rage-режим для чёрного костюма Человека-паука.</p>
             <div class="card__foot">
-              <ul class="chips"><li>C++</li></ul>
+              <ul class="tags"><li>[c++]</li></ul>
             </div>
           </article>
         </div>
@@ -402,40 +541,37 @@
 
       <section class="group" aria-labelledby="g-android">
         <div class="group__head">
-          <h2 id="g-android">Android</h2>
-          <p>Kotlin · Jetpack Compose · Material You</p>
+          <p class="prompt"><b>$</b> ls ~/android</p>
+          <div class="group__title">
+            <h2 id="g-android">Android</h2>
+            <p>Kotlin · Jetpack Compose · Material You</p>
+          </div>
         </div>
         <div class="grid">
           <article class="card card--wide">
-            <div class="card__head">
-              <h3 class="card__title"><a href="https://github.com/grailnight/gxl-cam" target="_blank" rel="noopener">GXL Cam</a></h3>
-              <span class="card__repo">gxl-cam</span>
-            </div>
+            <div class="card__path"><span>~/android/gxl-cam</span></div>
+            <h3><a href="https://github.com/grailnight/gxl-cam" target="_blank" rel="noopener">GXL Cam</a></h3>
             <p>Камера для Pixel 9, которая снимает сразу в JPEG XL. Кадр с сенсора кодируется без промежуточного JPEG, поэтому можно снимать без потерь и в Display P3. Есть и второй режим: обычный JPEG пересжимается в JXL без единой потери и восстанавливается обратно бит в бит.</p>
             <div class="card__foot">
-              <ul class="chips"><li>Kotlin</li><li>Camera2</li><li>libjxl</li><li>C++</li></ul>
+              <ul class="tags"><li>[kotlin]</li><li>[camera2]</li><li>[libjxl]</li><li>[c++]</li></ul>
             </div>
           </article>
 
           <article class="card">
-            <div class="card__head">
-              <h3 class="card__title"><a href="https://github.com/grailnight/stakan" target="_blank" rel="noopener">Стакан</a></h3>
-              <span class="card__repo">stakan</span>
-            </div>
+            <div class="card__path"><span>~/android/stakan</span></div>
+            <h3><a href="https://github.com/grailnight/stakan" target="_blank" rel="noopener">Стакан</a></h3>
             <p>Трекер выпитой воды: анимированный стакан с волной и пузырьками, умные напоминания, статистика, виджет и плитка в шторке.</p>
             <div class="card__foot">
-              <ul class="chips"><li>Kotlin</li><li>Compose</li></ul>
+              <ul class="tags"><li>[kotlin]</li><li>[compose]</li></ul>
             </div>
           </article>
 
           <article class="card">
-            <div class="card__head">
-              <h3 class="card__title"><a href="https://github.com/grailnight/pills" target="_blank" rel="noopener">Таблетки</a></h3>
-              <span class="card__repo">pills</span>
-            </div>
+            <div class="card__path"><span>~/android/pills</span></div>
+            <h3><a href="https://github.com/grailnight/pills" target="_blank" rel="noopener">Таблетки</a></h3>
             <p>Трекер приёма лекарств: окна приёма, напоминания с кнопками «Принял» и «Через 15 мин» прямо в уведомлении, учёт запаса и история.</p>
             <div class="card__foot">
-              <ul class="chips"><li>Kotlin</li><li>Compose</li><li>Material 3</li></ul>
+              <ul class="tags"><li>[kotlin]</li><li>[compose]</li><li>[material 3]</li></ul>
             </div>
           </article>
         </div>
@@ -443,18 +579,19 @@
 
       <section class="group" aria-labelledby="g-games">
         <div class="group__head">
-          <h2 id="g-games">Игры</h2>
-          <p>JavaScript · Canvas · PWA</p>
+          <p class="prompt"><b>$</b> ls ~/games</p>
+          <div class="group__title">
+            <h2 id="g-games">Игры</h2>
+            <p>JavaScript · Canvas · PWA</p>
+          </div>
         </div>
         <div class="grid">
           <article class="card card--wide">
-            <div class="card__head">
-              <h3 class="card__title"><a href="https://github.com/grailnight/astana-2d" target="_blank" rel="noopener">Астана: Жаңа өмір</a></h3>
-              <span class="card__repo">astana-2d</span>
-            </div>
+            <div class="card__path"><span>~/games/astana-2d</span></div>
+            <h3><a href="https://github.com/grailnight/astana-2d" target="_blank" rel="noopener">Астана: Жаңа өмір</a></h3>
             <p>Пиксельный симулятор жизни в Астане. Приезжаешь в столицу с одной сумкой и 15&nbsp;000 тенге, работаешь курьером и бариста, учишь казахский, идёшь на той к лучшему другу и копишь на квартиру на левом берегу — в первую зиму с бураном и −25. Вся графика нарисована кодом, игра работает в браузере и на телефоне.</p>
             <div class="card__foot">
-              <ul class="chips"><li>JavaScript</li><li>Canvas</li><li>PWA</li><li>Android</li></ul>
+              <ul class="tags"><li>[javascript]</li><li>[canvas]</li><li>[pwa]</li><li>[android]</li></ul>
             </div>
           </article>
         </div>
@@ -463,66 +600,273 @@
 
     <footer>
       <span>grailnight · 2026</span>
-      <a href="https://github.com/grailnight/grailnight.github.io" target="_blank" rel="noopener">исходник сайта</a>
+      <a href="https://github.com/grailnight/grailnight.github.io" target="_blank" rel="noopener">исходник сайта ↗</a>
     </footer>
   </div>
 
   <script>
-    // Звёздное небо: звёзды хранятся в долях экрана, поэтому при изменении
-    // размера окна (например, когда на телефоне прячется адресная строка) они не прыгают.
+    // Интро: цифровой дождь, потом каждый столбец «смывает» чёрный экран сверху вниз
+    // и открывает страницу, а ник собирается из случайных символов.
+    // После интро дождь остаётся тусклым фоном за контентом.
     (function () {
-      var canvas = document.getElementById("sky");
-      var ctx = canvas.getContext && canvas.getContext("2d");
-      if (!ctx) return;
+      var root = document.documentElement;
+      var canvas = document.getElementById("rain");
+      var skipBtn = document.getElementById("skip");
+      var replayBtn = document.getElementById("replay");
+      var nameEl = document.getElementById("name-text");
+      var ctx = canvas.getContext ? canvas.getContext("2d") : null;
+      var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var count = Math.min(420, Math.round((screen.width * screen.height) / 6500));
-      var stars = [];
-      for (var i = 0; i < count; i++) {
-        stars.push({
-          x: Math.random(),
-          y: Math.random(),
-          r: Math.random() * 1.05 + 0.25,
-          a: Math.random() * 0.5 + 0.15,
-          twinkle: Math.random() < 0.3,
-          phase: Math.random() * Math.PI * 2,
-          speed: 0.4 + Math.random() * 1.1,
-          gold: Math.random() < 0.08
-        });
+      var TARGET = "grailnight";
+      var GLYPHS = "ｦｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ012345789Z:.=*+-<>¦|";
+      var SCRAMBLE = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*+=<>/";
+      var FULL_INTRO = 2.6;   // секунд чистого дождя при первом заходе
+      var SHORT_INTRO = 0.7;  // при повторном заходе в той же вкладке
+      var REVEAL = 1.6;       // за сколько секунд дождь смывает чёрный экран
+      var ACCENT = getComputedStyle(root).getPropertyValue("--g").trim() || "#00ff41";
+      var HEAD = "#eafff0";
+      var BG = "#010402";
+
+      var w = 0, h = 0, fs = 18, cols = 0;
+      var drops = [], fronts = null;
+      // elapsed растёт только с отрисованными кадрами: в фоновой вкладке интро ждёт, пока её откроют.
+      var phase = "", intro = FULL_INTRO, elapsed = 0, last = 0, raf = 0, acc = 0;
+      var nameDone = true, lastName = 0, shown = false;
+
+      function setPhase(p) {
+        if (p === phase) return;
+        root.classList.remove("phase-rain", "phase-reveal", "phase-done");
+        root.classList.add("phase-" + p);
+        phase = p;
       }
 
-      var w = 0, h = 0;
-      function resize() {
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = window.innerWidth;
-        h = window.innerHeight;
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      function show() {
+        if (shown) return;
+        shown = true;
+        root.classList.remove("js-intro");
       }
 
-      function draw(t) {
-        ctx.clearRect(0, 0, w, h);
-        for (var i = 0; i < stars.length; i++) {
-          var s = stars[i];
-          var a = s.a;
-          if (s.twinkle && !reduce) a *= 0.55 + 0.45 * Math.sin(s.phase + (t / 1000) * s.speed);
-          ctx.globalAlpha = a;
-          ctx.fillStyle = s.gold ? "#f0cf86" : "#dfe6ff";
-          ctx.beginPath();
-          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
-          ctx.fill();
+      if (!ctx || reduce) {
+        if (reduce) root.classList.add("reduce");
+        setPhase("done");
+        show();
+        return;
+      }
+
+      root.classList.add("intro-ready");
+
+      function glyph() {
+        return GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+      }
+
+      function scramble(n) {
+        var s = "";
+        for (var i = 0; i < TARGET.length; i++) {
+          s += i < n ? TARGET[i] : SCRAMBLE[Math.floor(Math.random() * SCRAMBLE.length)];
+        }
+        return s;
+      }
+
+      function resetDrop(d, y) {
+        d.len = 8 + Math.floor(Math.random() * 22);
+        d.chars = [];
+        for (var i = 0; i < d.len; i++) d.chars.push(glyph());
+        d.speed = (14 + Math.random() * 30) * fs; // px/с
+        d.y = y;
+        d.row = Math.floor(y / fs);
+        d.amb = Math.random() < 0.35; // остаётся ли капля в фоновом дожде
+      }
+
+      function seed() {
+        drops = [];
+        var perCol = Math.max(1, Math.round(h / 800));
+        for (var c = 0; c < cols; c++) {
+          for (var k = 0; k < perCol; k++) {
+            var d = { col: c };
+            resetDrop(d, (Math.random() * 1.2 - 0.2) * h);
+            drops.push(d);
+          }
         }
       }
 
-      resize();
-      window.addEventListener("resize", function () { resize(); if (reduce) draw(0); });
-
-      if (reduce) {
-        draw(0);
-      } else {
-        (function loop(t) { draw(t || 0); requestAnimationFrame(loop); })();
+      function resize() {
+        var nw = window.innerWidth, nh = window.innerHeight;
+        if (!nw || !nh) return;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(nw * dpr);
+        canvas.height = Math.round(nh * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var widthChanged = nw !== w;
+        w = nw;
+        h = nh;
+        fs = w < 640 ? 14 : 18;
+        cols = Math.ceil(w / fs);
+        // Высота на телефоне меняется, когда прячется адресная строка: капли при этом не пересоздаём.
+        if (widthChanged) {
+          seed();
+          fronts = null;
+        }
       }
+
+      // Где в столбце c заканчивается чёрный экран через t секунд после начала смыва.
+      function frontY(c, t) {
+        var f = fronts && fronts[c];
+        if (!f) return -1;
+        var p = (t - f.delay) / f.dur;
+        if (p <= 0) return -1;
+        var e = Math.min(1, p);
+        return e * e * (h + fs * 16);
+      }
+
+      function updateName(t) {
+        if (nameDone || t < 0.35) return;
+        if (elapsed - lastName < 0.055) return;
+        lastName = elapsed;
+        var n = Math.min(TARGET.length, Math.floor((t - 0.35) / 0.075));
+        nameEl.textContent = scramble(n);
+        if (n >= TARGET.length) nameDone = true;
+      }
+
+      function draw(dt, t) {
+        var c, d, i, k, x, y, fy;
+        ctx.globalAlpha = 1;
+        ctx.clearRect(0, 0, w, h);
+        ctx.font = fs + 'px "JetBrains Mono", "MS Gothic", "Hiragino Kaku Gothic ProN", "Noto Sans JP", monospace';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+
+        if (phase !== "rain" && !fronts) {
+          fronts = [];
+          for (c = 0; c < cols; c++) {
+            fronts.push({ delay: Math.random() * 0.3 * REVEAL, dur: (0.4 + Math.random() * 0.3) * REVEAL });
+          }
+        }
+
+        // Чёрный экран: целиком во время дождя, потом только ниже фронта в каждом столбце.
+        ctx.fillStyle = BG;
+        if (phase === "rain") {
+          ctx.fillRect(0, 0, w, h);
+        } else if (phase === "reveal") {
+          for (c = 0; c < cols; c++) {
+            fy = Math.max(0, frontY(c, t));
+            if (fy < h) ctx.fillRect(c * fs, fy, fs + 1, h - fy);
+          }
+        }
+
+        var speedMul = phase === "done" ? 0.5 : 1;
+        var alpha = phase === "done" ? Math.max(0, Math.min(1, (t - REVEAL - 0.4) / 2.5)) * 0.3 : 1;
+
+        for (i = 0; i < drops.length; i++) {
+          d = drops[i];
+          d.y += d.speed * speedMul * dt;
+          var row = Math.floor(d.y / fs);
+          while (d.row < row) {
+            d.row++;
+            d.chars.unshift(glyph());
+            d.chars.pop();
+          }
+          if (Math.random() < 0.05) d.chars[1 + Math.floor(Math.random() * (d.len - 1))] = glyph();
+          if ((d.row - d.len) * fs > h) {
+            resetDrop(d, -Math.random() * h * 0.3);
+            continue;
+          }
+          if (phase === "done" && !d.amb) continue;
+          x = d.col * fs + fs / 2;
+          fy = phase === "reveal" ? frontY(d.col, t) : -1;
+          for (k = 0; k < d.len; k++) {
+            y = (d.row - k) * fs;
+            if (y > h || y < -fs || y < fy) continue;
+            var a = Math.pow(1 - k / d.len, 1.6) * alpha;
+            if (a < 0.03) continue;
+            ctx.globalAlpha = a;
+            ctx.fillStyle = k === 0 ? HEAD : ACCENT;
+            ctx.fillText(d.chars[k], x, y);
+          }
+        }
+
+        // Смыв: в каждом столбце падает яркая полоса и стирает чёрный экран.
+        if (phase === "reveal") {
+          var T = 16, L = GLYPHS.length;
+          for (c = 0; c < cols; c++) {
+            fy = frontY(c, t);
+            if (fy < 0) continue;
+            var r0 = Math.floor(fy / fs);
+            if ((r0 - T) * fs > h) continue;
+            x = c * fs + fs / 2;
+            for (k = 0; k < T; k++) {
+              var r = r0 - k;
+              y = r * fs;
+              if (r < 0 || y > h) continue;
+              ctx.globalAlpha = Math.pow(1 - k / T, 1.4);
+              ctx.fillStyle = k === 0 ? HEAD : ACCENT;
+              ctx.fillText(GLYPHS[(c * 7 + r * 13 + ((c * r) % 5)) % L], x, y);
+            }
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function tick(now) {
+        raf = requestAnimationFrame(tick);
+        var dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+        last = now;
+        elapsed += dt;
+        var t = elapsed - intro;
+        setPhase(t < 0 ? "rain" : (t < REVEAL + 0.4 ? "reveal" : "done"));
+        updateName(t);
+        // Фоновый дождь рисуем с частотой ~30 кадров/с, чтобы меньше грузить телефон.
+        if (phase === "done") {
+          acc += dt;
+          if (acc < 1 / 30) return;
+          dt = acc;
+          acc = 0;
+        }
+        draw(dt, t);
+        show();
+      }
+
+      function start(seconds) {
+        cancelAnimationFrame(raf);
+        intro = seconds;
+        elapsed = 0;
+        last = performance.now();
+        fronts = null;
+        acc = 0;
+        nameDone = false;
+        lastName = -1;
+        seed();
+        nameEl.textContent = scramble(0);
+        setPhase("rain");
+        raf = requestAnimationFrame(tick);
+      }
+
+      function skip() {
+        if (phase === "rain") elapsed = intro;
+      }
+
+      canvas.addEventListener("click", skip);
+      skipBtn.addEventListener("click", skip);
+      document.addEventListener("keydown", function (e) {
+        if (phase !== "rain") return;
+        if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          skip();
+        }
+      });
+      replayBtn.addEventListener("click", function () {
+        window.scrollTo(0, 0);
+        start(FULL_INTRO);
+      });
+      window.addEventListener("resize", resize);
+
+      var seen = false;
+      try {
+        seen = sessionStorage.getItem("gn-intro") === "1";
+        sessionStorage.setItem("gn-intro", "1");
+      } catch (e) {}
+
+      resize();
+      start(seen ? SHORT_INTRO : FULL_INTRO);
     })();
   </script>
 </body>
